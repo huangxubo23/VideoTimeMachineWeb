@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Time Machine — Cross-Platform Live Stream Recorder &amp; Media Archiver</title>
+    <meta
+      name="description"
+      content="Record live streams, sniff &amp; download web videos, cast from your phone via DLNA, manage your local media library, and transcode with GPU acceleration."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Video Time Machine" />
+    <meta
+      property="og:description"
+      content="Desktop app for live stream monitoring, DLNA cast recording, video sniffing &amp; download, media library management, and hardware-accelerated transcoding."
+    />
+    <meta property="og:image" content="/logo.png" />
+    <meta name="theme-color" content="#0d0b14" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("vtm-web-theme");
+          var mode =
+            saved === "light" || saved === "dark"
+              ? saved
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", mode);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", mode === "light" ? "#f7f5fd" : "#0d0b14");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
