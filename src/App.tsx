@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import {
   detectVisitorOS,
   FALLBACK_RELEASE,
@@ -48,6 +49,7 @@ export default function App() {
         <FaqSection />
       </main>
       <Footer version={release.version} />
+      <Analytics />
     </div>
   );
 }
