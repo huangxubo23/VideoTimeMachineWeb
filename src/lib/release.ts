@@ -149,9 +149,11 @@ interface ManifestJson {
 }
 
 export async function fetchLatestRelease(signal?: AbortSignal): Promise<ReleaseInfo> {
+  // Abort after 8s so a slow OSS response never blocks; caller keeps the fallback.
+  const timeout = AbortSignal.timeout(8000);
   const res = await fetch(LATEST_JSON_URL, {
     cache: "no-store",
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = (await res.json()) as ManifestJson;

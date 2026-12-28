@@ -1,0 +1,124 @@
+# Video Time Machine (视频时光机) — Full Documentation for AI & Search Engines
+
+Canonical URL: https://www.betterai.com.cn/
+English Page: https://www.betterai.com.cn/en/
+Chinese Page: https://www.betterai.com.cn/zh/
+Latest Version: 1.9.1 (Published 2026-12-21)
+Live Update Manifest: https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/latest.json
+
+## Overview
+
+Video Time Machine (Chinese: 视频时光机) is a cross-platform desktop application built with Tauri v2 (Rust backend) and React 18 / TypeScript frontend. It is designed for content creators, researchers, and personal archivists who need to discover, monitor, cast-capture, download, organize, analyze, and transcode live streams and web videos locally on Windows, macOS, and Linux.
+
+Intended use: Personal learning and content archiving. Users must comply with platform terms of service and applicable laws.
+
+## Core Feature Modules
+
+### 1. Time Browser (时光浏览器)
+- Multi-tab built-in browser with back/forward/reload, address/search bar, bookmarks bar, and custom start page.
+- Automatic video and live stream sniffing for FLV, HLS (M3U8), DASH, MP4, WebM, MKV, MOV, MP3, M4A, and extensionless URLs identified by HTTP response MIME type.
+- Deduplicates sniffed streams and supports keyword search, re-sniffing, and inline preview.
+- Automatically extracts author/streamer/channel name, platform, and source page URL, embeds metadata into downloaded media files, and writes a `.info.json` sidecar file in the same directory.
+- Supports original-quality downloads, format conversion (MP4, MKV, MP3, M4A), resolution conversion, and live stream recording with graceful stop/finalization.
+- Downloaded videos (non-audio) are automatically indexed in the Media Library with permanent retention (`origin=browser`).
+- Detects undecodable embedded videos (commonly HEVC / H.265) and prompts conversion to H.264 for playback in the player window.
+
+### 2. DLNA Cast Recording (投屏录制)
+- Turns the computer into a DLNA TV receiver visible on the local area network (default name: "视频时光机" / "VideoTimeMachine", customizable).
+- Mobile apps such as WeChat Channels, Douyin, and other live streaming apps can cast directly to the PC with no root and no packet sniffing proxy required.
+- Supports multiple phones casting simultaneously, each recorded independently.
+- Two operating modes: **Auto Record** (default) and **Play Only** (opens an always-on-top floating playback window without writing a file).
+- Automatic platform recognition from stream URLs and duplicate-stream detection (prompts for confirmation before recording a duplicate room).
+- Optional auto-start of DLNA receiver on app launch.
+
+### 3. Live Monitors & Lossless Recording (开播监控与无损录制)
+- Supports monitoring Douyin and TikTok live rooms (Douyin via direct Web search + browser Cookie; TikTok via username/room ID + optional proxy).
+- Polls live status at configurable intervals (default 60s when recording; 5 min when idle/auto-record off) and starts recording automatically when a room goes live.
+- Lossless stream copy (`ffmpeg -c copy`) with near-zero CPU overhead.
+- Output formats: MP4 (recommended for compatibility) and M3U8 (ideal for long streams and live previewing).
+- Four quality tiers: SD (low), HD (standard), FHD (high), and Original, with automatic nearest-tier fallback.
+- Prefers single-connection FLV streams with automatic fallback to HLS.
+- Automatic disconnect recovery: retries every 5 seconds; MP4 uses segmented TS files concatenated losslessly on stop to prevent corrupt files; M3U8 appends via `append_list+discont_start` and closes with `#EXT-X-ENDLIST`.
+- Webhook notifications for live start, live end, and monitor expiration (WeCom, DingTalk, Feishu, or custom Webhook).
+
+### 4. Media Library & Data Analytics (媒体库与数据采集)
+- Filters recordings by status (All, Recording, Completed, Favorited, Expiring within 24h), source (Monitor, Cast, Browser), host, platform, date range, and keyword search.
+- Automatically probes resolution, FPS, video codec (H.264 / H.265), and bitrate using `ffprobe`.
+- Default retention period is 7 days (configurable globally or per recording: permanent, 1, 3, 7, 14, 30, or 90 days). Favorited recordings are never automatically deleted.
+- Real-time viewer count sampling (configurable interval, default 60s) and live danmu chat collection during monitoring/viewing.
+- Recording detail view includes a viewer count curve (peak, average, latest, cumulative views) and searchable danmu chat log with one-click Excel (`.xlsx`) export.
+
+### 5. GPU Hardware Transcoding & HEVC Compatibility Playback (硬件转码与 HEVC 兼容播放)
+- Target codecs: H.264 or H.265 (HEVC output uses `hvc1` tag and `yuv420p` for Apple QuickTime, Safari, and Windows Photos compatibility).
+- Built-in portrait presets (automatically transposed to landscape for horizontal sources):
+  - **1080P**: 1080×1920, 30 fps, 4,000–6,000 kbps
+  - **720P**: 720×1280, 30 fps, 2,000–3,500 kbps
+  - **540P**: 540×960, 30 fps, 1,200–2,000 kbps
+- Also supports keeping the source resolution (codec/bitrate conversion only) or custom width, height, FPS, and bitrate.
+- Probes real hardware encoders separately for H.264 and H.265:
+  - Windows: NVENC (`h264_nvenc` / `hevc_nvenc`), QSV (`h264_qsv` / `hevc_qsv`), AMF (`h264_amf` / `hevc_amf`)
+  - macOS: VideoToolbox (`h264_videotoolbox` / `hevc_videotoolbox` with `-allow_sw 1`)
+  - Automatic fallback to CPU (`libx264` / `libx265`) if hardware encoding is unavailable or fails mid-job.
+- **HEVC Compatibility Playback (v1.9.1+)**: Automatically detects systems missing HEVC video extensions and offers one-click conversion to H.264 (no scaling, audio copied). Remote HEVC streams from Time Browser or Cast are converted to cached temporary local H.264 files (up to 8 files / 2 GB, clearable in Settings).
+
+### 6. Floating Multi-Window Players & Platform Experience
+- Draggable, resizable, always-on-top floating live stream and cast player windows powered by xgplayer (FLV / HLS).
+- Dark and light themes (supports following system theme).
+- Bilingual interface: Simplified Chinese (`zh-CN`) and English (`en`).
+- Tray minimization keeps background monitoring and recordings active.
+- Minisign-verified automatic updates check ~15 seconds after startup and daily at 09:00; defers installation while recording or transcoding is active; backs up settings, monitors, and recording index before updating.
+
+## Platform Comparison Matrix
+
+| Feature | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| Minimum OS | Windows 10 / 11 (x64) | macOS 11 Big Sur+ (arm64 / x64) | x86_64 desktop |
+| WebView Engine | WebView2 | WKWebView (system built-in) | WebKitGTK 4.1 |
+| Default Recordings Folder | `Documents/VideoTimeMachine` | `~/Movies/VideoTimeMachine` | User videos/documents |
+| Config Directory | `%APPDATA%\com.moli.videotimemachine` | `~/Library/Application Support/com.moli.videotimemachine` | `~/.config/com.moli.videotimemachine` |
+| GPU Hardware Encoders | NVENC / QSV / AMF (+ CPU fallback) | VideoToolbox (+ CPU fallback) | CPU fallback / system FFmpeg |
+| Bundled FFmpeg / ffprobe | Yes (static) | Yes (static, best-effort) | Uses system FFmpeg |
+| Installer Formats | `.exe` (NSIS) | `.dmg` (Apple Silicon & Intel) | `.AppImage`, `.deb`, `.rpm` |
+| Auto-Update Package | `.exe` + `.sig` (passive) | `.app.tar.gz` + `.sig` | `.AppImage` + `.sig` |
+
+## Supported Platforms (Examples)
+
+Video Time Machine recognizes streams and pages across major domestic and international platforms, including:
+Douyin (抖音), TikTok, WeChat Channels (微信视频号), Bilibili (哔哩哔哩), Kuaishou (快手), Xiaohongshu (小红书), YouTube, Twitch, Huya (虎牙直播), Douyu (斗鱼直播), Weibo (微博), Kick, X (Twitter), Instagram, Facebook, and more.
+
+## Latest Release Notes (v1.9.1 — 2026-12-21)
+
+1. **HEVC / H.265 Compatibility Playback**: Detects systems lacking HEVC Video Extensions and offers one-click conversion to H.264 with original resolution and untouched audio.
+2. **Local Recordings**: One-click "Convert to H.264 & Play" button inside the Media Library and floating player window; automatically switches to the new file upon completion.
+3. **Remote HEVC Streams (Sniffer / Cast)**: Converts sniffed HEVC direct links to local H.264 temporary files cached by URL (up to 8 files / 2 GB, clearable in Settings).
+4. **Time Browser Detection**: Warns when embedded page videos fail to decode (commonly HEVC) and suggests converting to H.264 for player playback.
+5. **Douyin Extensionless VOD Fix**: Fixed direct URLs containing `mime_type=video_mp4` being misidentified as live streams and repeatedly re-fetched.
+
+## Direct Installer Downloads (v1.9.1)
+
+- Windows x64 (`.exe`, ~59.8 MB): https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_x64-setup.exe
+- macOS Apple Silicon (`.dmg`, ~58.7 MB): https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_aarch64.dmg
+- macOS Intel (`.dmg`, ~69.4 MB): https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_x64.dmg
+- Linux AppImage (`x86_64`, ~131.6 MB): https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_amd64.AppImage
+- Linux `.deb` (`Debian/Ubuntu`, ~62.4 MB): https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_amd64.deb
+- Linux `.rpm` (`Fedora/RHEL`, ~62.4 MB): https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_x86_64.rpm
+
+## Frequently Asked Questions (FAQ)
+
+**Q: Do I need to install FFmpeg separately?**
+A: No. Official Windows and macOS packages bundle static FFmpeg and ffprobe binaries out of the box. You can also override the path in Settings → Recording & Storage.
+
+**Q: Why does macOS warn about an unverified developer on first launch?**
+A: Builds currently use ad-hoc signing without an Apple Developer certificate. On first launch, go to System Settings → Privacy & Security and click "Open Anyway". Subsequent in-app updates do not require repeating this step.
+
+**Q: What if H.265 / HEVC videos play audio only on Windows?**
+A: Since v1.9.1, Video Time Machine automatically detects missing HEVC codecs and lets you convert both local recordings and sniffed remote streams to H.264 in one click while keeping original resolution and audio quality.
+
+**Q: Do my phone and PC need to be on the same network for Cast Recording?**
+A: Yes. Cast Recording uses the LAN DLNA protocol. Connect both devices to the same Wi-Fi network (with AP isolation disabled) and select "VideoTimeMachine" from your phone's Cast menu.
+
+**Q: Where are my recordings, danmu logs, and settings stored?**
+A: 100% locally on your computer: recordings go to your configured folder (`Documents/VideoTimeMachine` on Windows, `~/Movies/VideoTimeMachine` on macOS), and configuration/index files stay in the application data directory.
+
+**Q: How do updates work?**
+A: The desktop app checks for updates ~15 seconds after launch and daily at 09:00, or manually in Settings → About & Updates. Updates are verified with minisign signatures, config is backed up automatically, and installation waits until active recording/transcoding finishes.

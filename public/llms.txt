@@ -1,0 +1,35 @@
+# Video Time Machine (视频时光机)
+
+> Cross-platform desktop application for live stream monitoring, lossless recording, LAN DLNA phone cast capture, built-in browser video sniffing and downloading, local media library management, danmu/viewer analytics, GPU-accelerated transcoding, and HEVC (H.265) compatibility playback.
+
+Official Website: https://www.betterai.com.cn/
+Latest Version: v1.9.1 (Released 2026-12-21)
+Supported OS: Windows 10/11 (x64), macOS 11+ (Apple Silicon & Intel), Linux (x86_64)
+Architecture: Tauri v2 (Rust backend) + React 18 / TypeScript frontend + bundled static FFmpeg/ffprobe
+Data Privacy: 100% local storage on the user's device
+
+## Key Capabilities
+
+- **Time Browser (时光浏览器)**: Built-in multi-tab browser with automatic stream sniffing (FLV, HLS/M3U8, DASH, MP4, WebM, extensionless streams by MIME type), live recording, format conversion (MP4/MKV/MP3/M4A), and automatic metadata embedding plus `.info.json` sidecar files.
+- **DLNA Cast Recording (投屏录制)**: Turns the PC into a LAN DLNA receiver so phones can cast live streams (e.g., WeChat Channels, Douyin) and record automatically. Supports multiple concurrent phones, Auto Record / Play Only modes, duplicate-stream detection, and platform identification.
+- **Live Monitors & Lossless Recording (开播监控与无损录制)**: Monitors Douyin and TikTok live rooms, auto-records when live using FFmpeg `-c copy` (minimal CPU), supports MP4 and M3U8 formats, 4-tier quality fallback, automatic disconnect recovery/concatenation, and Webhook alerts.
+- **Media Library & Danmu Analytics (媒体库与数据采集)**: Organizes recordings by source (Monitor, Cast, Browser) with ffprobe resolution/FPS/codec/bitrate inspection, custom retention policies, favorites protection, real-time viewer count curves, and searchable danmu chat history with Excel export.
+- **GPU Hardware Transcoding & HEVC Compatibility (硬件转码与 HEVC 兼容播放)**: H.264 / H.265 conversion with 1080P, 720P, 540P presets or source resolution retention. Probes hardware encoders (NVENC, QSV, AMF, VideoToolbox) with CPU fallback. One-click H.264 conversion for undecodable HEVC videos on machines without OS HEVC extensions.
+- **Floating Multi-Window Players & Signed Auto-Updates**: Draggable, resizable, always-on-top live & cast player windows, dark/light themes, Chinese/English UI, and minisign-verified in-app auto-updates with automatic config backup.
+
+## Official Direct Downloads (v1.9.1)
+
+- [Windows x64 Installer (.exe)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_x64-setup.exe) (~59.8 MB)
+- [macOS Apple Silicon Installer (.dmg)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_aarch64.dmg) (~58.7 MB)
+- [macOS Intel Installer (.dmg)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_x64.dmg) (~69.4 MB)
+- [Linux AppImage (x86_64)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_amd64.AppImage) (~131.6 MB)
+- [Linux Debian/Ubuntu (.deb)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_amd64.deb) (~62.4 MB)
+- [Linux Fedora/RHEL (.rpm)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/1.9.1/VideoTimeMachine_1.9.1_x86_64.rpm) (~62.4 MB)
+- [Live Updater Manifest (latest.json)](https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/latest.json)
+
+## Pages & Extended Documentation
+
+- [Homepage (Auto-detect Language)](https://www.betterai.com.cn/)
+- [English Version](https://www.betterai.com.cn/en/)
+- [中文版 (Chinese Version)](https://www.betterai.com.cn/zh/)
+- [Full Technical Documentation for LLMs](https://www.betterai.com.cn/llms-full.txt)

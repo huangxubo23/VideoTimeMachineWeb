@@ -27,6 +27,8 @@ export function Navbar({ version }: { version: string }) {
           <img
             src="/logo.png"
             alt={t("brand.name")}
+            width="32"
+            height="32"
             className="size-8 rounded-[9px] shadow-brand"
           />
           <div className="flex flex-col leading-tight">

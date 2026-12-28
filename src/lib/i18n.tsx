@@ -35,7 +35,17 @@ export function detectBrowserLang(): Lang {
   return "en";
 }
 
+function getPathLang(): Lang | null {
+  if (typeof window === "undefined") return null;
+  const p = window.location.pathname.toLowerCase();
+  if (p === "/zh" || p.startsWith("/zh/")) return "zh-CN";
+  if (p === "/en" || p.startsWith("/en/")) return "en";
+  return null;
+}
+
 function getInitialLang(): Lang {
+  const pathLang = getPathLang();
+  if (pathLang) return pathLang;
   if (typeof window !== "undefined") {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -212,6 +222,22 @@ const zh: Dict = {
   "workflow.s2.desc": "在时光浏览器嗅探下载、用手机局域网投屏开录，或在开播监控添加抖音/TikTok 主播。",
   "workflow.s3.title": "归档、回看与转码",
   "workflow.s3.desc": "文件自动进入媒体库，随时回放画面、查看在线人数曲线、导出弹幕或显卡加速转码。",
+
+  "specs.eyebrow": "PLATFORM SPECS",
+  "specs.title": "三端平台规格与差异对比",
+  "specs.desc": "统一基于 Tauri v2 与 Rust 内核，针对各操作系统原生适配硬件编码、渲染内核与更新方式。",
+  "specs.caption": "Video Time Machine Windows、macOS、Linux 三端平台技术规格对比表",
+  "specs.col.item": "规格项",
+  "specs.row.os": "系统要求",
+  "specs.row.webview": "渲染内核",
+  "specs.row.saveDir": "默认录像目录",
+  "specs.row.gpu": "硬件转码编码器",
+  "specs.row.ffmpeg": "FFmpeg 依赖",
+  "specs.row.installer": "安装包格式",
+  "specs.row.updater": "自动更新包",
+  "specs.bundled": "已内置静态 FFmpeg",
+  "specs.bundledMac": "已内置（自动回退 PATH）",
+  "specs.systemFfmpeg": "使用系统 FFmpeg",
 
   "download.eyebrow": "DOWNLOAD",
   "download.title": "下载视频时光机",
@@ -436,6 +462,22 @@ const en: Dict = {
   "workflow.s3.title": "Organize, analyze & convert",
   "workflow.s3.desc": "Browse everything in your Library, replay viewer curves, export danmu, or GPU-transcode.",
 
+  "specs.eyebrow": "PLATFORM SPECS",
+  "specs.title": "Cross-Platform Specs & Comparison",
+  "specs.desc": "Built on a shared Tauri v2 + Rust core with native WebView engines, hardware encoders, and signed updater formats for every OS.",
+  "specs.caption": "Video Time Machine technical specification comparison across Windows, macOS, and Linux",
+  "specs.col.item": "Specification",
+  "specs.row.os": "Minimum OS",
+  "specs.row.webview": "WebView Engine",
+  "specs.row.saveDir": "Default Save Folder",
+  "specs.row.gpu": "GPU Transcoding",
+  "specs.row.ffmpeg": "FFmpeg",
+  "specs.row.installer": "Installer Format",
+  "specs.row.updater": "Auto-Update Package",
+  "specs.bundled": "Bundled static FFmpeg",
+  "specs.bundledMac": "Bundled (falls back to PATH)",
+  "specs.systemFfmpeg": "Uses system FFmpeg",
+
   "download.eyebrow": "DOWNLOAD",
   "download.title": "Download Video Time Machine",
   "download.desc":
@@ -519,6 +561,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLangState(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
+      const path = window.location.pathname.toLowerCase();
+      if (path === "/zh" || path.startsWith("/zh/") || path === "/en" || path.startsWith("/en/")) {
+        const nextPath = next === "zh-CN" ? "/zh/" : "/en/";
+        window.history.replaceState(null, "", `${nextPath}${window.location.search}${window.location.hash}`);
+      }
     } catch {
       /* ignore */
     }
@@ -541,6 +588,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute("content", DICTS[lang]["meta.desc"]);
+    }
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) {
+      ogLocale.setAttribute("content", lang === "zh-CN" ? "zh_CN" : "en_US");
+    }
+    const ogLocaleAlt = document.querySelector('meta[property="og:locale:alternate"]');
+    if (ogLocaleAlt) {
+      ogLocaleAlt.setAttribute("content", lang === "zh-CN" ? "en_US" : "zh_CN");
     }
   }, [lang]);
 
