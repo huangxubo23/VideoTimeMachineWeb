@@ -1,8 +1,8 @@
 # Video Time Machine (视频时光机) — Full Documentation for AI & Search Engines
 
 Canonical URL: https://www.betterai.com.cn/
-English Page: https://www.betterai.com.cn/en/
-Chinese Page: https://www.betterai.com.cn/zh/
+English Page: https://www.betterai.com.cn/en
+Chinese Page: https://www.betterai.com.cn/zh
 Latest Version: 1.9.1 (Published 2026-12-21)
 Live Update Manifest: https://moli-static.oss-cn-hangzhou.aliyuncs.com/VTMApps/latest.json
 

@@ -4,8 +4,11 @@ export type Theme = "dark" | "light";
 
 const STORAGE_KEY = "vtm-web-theme";
 
-function getInitialTheme(): Theme {
+function readClientTheme(): Theme {
   if (typeof window === "undefined") return "dark";
+  // The inline script in <head> already applied the preferred theme before paint.
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light" || attr === "dark") return attr;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "light" || saved === "dark") return saved;
@@ -39,7 +42,8 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+  const [theme, setThemeState] = useState<Theme>("dark");
+  const [ready, setReady] = useState(false);
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next);
@@ -56,8 +60,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme, setTheme]);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    setThemeState(readClientTheme());
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) applyTheme(theme);
+  }, [theme, ready]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>

@@ -43,7 +43,7 @@ function getPathLang(): Lang | null {
   return null;
 }
 
-function getInitialLang(): Lang {
+function getClientLang(): Lang {
   const pathLang = getPathLang();
   if (pathLang) return pathLang;
   if (typeof window !== "undefined") {
@@ -554,8 +554,21 @@ const I18nContext = createContext<I18nContextValue>({
   t: (k) => k,
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(getInitialLang);
+export function I18nProvider({
+  children,
+  initialLang = "en",
+  fixed = false,
+}: {
+  children: ReactNode;
+  initialLang?: Lang;
+  fixed?: boolean;
+}) {
+  // Start from the SSR language so hydration matches, then adopt the client preference.
+  const [lang, setLangState] = useState<Lang>(initialLang);
+
+  useEffect(() => {
+    if (!fixed) setLangState(getClientLang());
+  }, [fixed]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
@@ -563,7 +576,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(STORAGE_KEY, next);
       const path = window.location.pathname.toLowerCase();
       if (path === "/zh" || path.startsWith("/zh/") || path === "/en" || path.startsWith("/en/")) {
-        const nextPath = next === "zh-CN" ? "/zh/" : "/en/";
+        const nextPath = next === "zh-CN" ? "/zh" : "/en";
         window.history.replaceState(null, "", `${nextPath}${window.location.search}${window.location.hash}`);
       }
     } catch {

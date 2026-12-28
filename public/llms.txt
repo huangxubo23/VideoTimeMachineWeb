@@ -30,6 +30,6 @@ Data Privacy: 100% local storage on the user's device
 ## Pages & Extended Documentation
 
 - [Homepage (Auto-detect Language)](https://www.betterai.com.cn/)
-- [English Version](https://www.betterai.com.cn/en/)
-- [中文版 (Chinese Version)](https://www.betterai.com.cn/zh/)
+- [English Version](https://www.betterai.com.cn/en)
+- [中文版 (Chinese Version)](https://www.betterai.com.cn/zh)
 - [Full Technical Documentation for LLMs](https://www.betterai.com.cn/llms-full.txt)

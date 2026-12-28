@@ -1,0 +1,65 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Migrations go through the direct (non-pgbouncer) connection.
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+/// Desktop app user account.
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String    @map("password_hash")
+  /// Remaining usage quota in seconds (100 hours gifted on sign-up).
+  balanceSeconds Int       @default(0) @map("balance_seconds")
+  /// Bumped on password reset to invalidate previously issued tokens.
+  tokenVersion   Int       @default(0) @map("token_version")
+  lastLoginAt    DateTime? @map("last_login_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  balanceLogs BalanceLog[]
+
+  @@map("vtm_users")
+}
+
+enum EmailCodePurpose {
+  register
+  reset
+
+  @@map("vtm_email_code_purpose")
+}
+
+/// One-time email verification codes (stored hashed).
+model EmailCode {
+  id         String           @id @default(cuid())
+  email      String
+  purpose    EmailCodePurpose
+  codeHash   String           @map("code_hash")
+  attempts   Int              @default(0)
+  expiresAt  DateTime         @map("expires_at")
+  consumedAt DateTime?        @map("consumed_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  @@index([email, purpose, createdAt])
+  @@map("vtm_email_codes")
+}
+
+/// Audit trail for every change to a user's quota.
+model BalanceLog {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  deltaSeconds Int      @map("delta_seconds")
+  reason       String
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("vtm_balance_logs")
+}
